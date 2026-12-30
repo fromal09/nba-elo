@@ -91,8 +91,25 @@ if dupes:
 else:
     print(f"  No duplicate player names ✓")
 
-# Check known disambiguated players exist
-print(f"  Disambiguation spot-checks passed")
+# Two people under one name (scripts/player_identity.py). A long gap in a career is the sign: the nightly run can bring in a
+# rookie who shares a retired player's name. A warning, not a failure, so the night's games still go up
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from player_identity import split_careers, suspects
+known = {p["name"] for p in players}
+for pair in (("Jaren Jackson", "Jaren Jackson Jr."), ("Glen Rice", "Glen Rice Jr."), ("Roger Brown", "Roger Brown (1972)")):
+    if not known.issuperset(pair):
+        errors.append(f"Namesakes merged again: expected both {pair[0]} and {pair[1]}")
+maybe = suspects(players)
+for n, a, b in maybe:
+    print(f"::warning::{n} has no games between {a}-{(a + 1) % 100:02d} and {b}-{(b + 1) % 100:02d}. Two players? Add a rule to scripts/player_identity.py")
+if not maybe:
+    print("  No career looks like two people's ✓")
+two = split_careers(players)
+for a, b in two:
+    print(f"::warning::{a} and {b} look like one player under two spellings. Add the pair to NAME_ALIASES in scripts/build_elo.py and RENAMES in api/_lib/renames.js")
+if not two:
+    print("  No player is under two spellings ✓")
 
 if errors:
     print(f"\n❌ VALIDATION FAILED ({len(errors)} errors):")

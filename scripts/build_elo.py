@@ -43,6 +43,7 @@ import unicodedata as _ud_mod
 sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 from team_canonical import canon_team
 import season_explorer
+from player_identity import split_namesakes
 
 try:
     import pandas as pd
@@ -56,7 +57,6 @@ NAME_ALIASES = {
     "Taurean Waller-Prince": "Taurean Prince",
     "Metta World Peace":     "Metta World Peace",
     "Ron Artest":            "Metta World Peace",
-    "Jaren Jackson":         "Jaren Jackson Jr.",
     # Tiny Archibald = Nate Archibald (same player)
     "Tiny Archibald":        "Nate Archibald",
     # Other common BBRef vs BDL name variants
@@ -96,6 +96,20 @@ NAME_ALIASES = {
     "Eldo Garrett":          "Dick Garrett",
     "Dennis Layton":         "Mo Layton",
     "Arthur Williams":       "Art Williams",
+    "Edward Davis":          "Mickey Davis",
+    "Eugene Kennedy":        "Goo Kennedy",
+    "Russell Lee":           "Russ Lee",
+    # Spelled differently from one season's file to the next. The site keeps the name ESPN's nightly box scores
+    # and headshots match. A new pair: add it here and to RENAMES in api/_lib/renames.js (owned cards)
+    "A.J. Green":            "AJ Green",
+    "GG Jackson II":         "GG Jackson",
+    "Robert Williams":       "Robert Williams III",
+    "Ron Holland":           "Ronald Holland II",
+    "Xavier Tillman Sr.":    "Xavier Tillman",
+    "Egor D\u0451min":       "Egor D\u00ebmin",   # a Cyrillic letter in 2025-26
+    "Egor Demin":            "Egor D\u00ebmin",
+    "Trey Jemison":          "Trey Jemison III",
+    "Trevon Scott":          "Tre Scott",
 }
 
 def normalize_name(name):
@@ -770,7 +784,7 @@ if __name__ == "__main__":
         sys.exit(__doc__)
     csv_paths = sys.argv[1:]
     print(f"Reading {len(csv_paths)} CSV(s)…")
-    df = parse_csv(csv_paths)
+    df = split_namesakes(parse_csv(csv_paths))
     print(f"  {len(df)} raw rows")
     print("Running Elo pipeline…")
     output = build_elo(df)
